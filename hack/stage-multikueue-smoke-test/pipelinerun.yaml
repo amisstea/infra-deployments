@@ -1,0 +1,27 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: multikueue-smoke-
+  labels:
+    pipelines.appstudio.openshift.io/type: build
+spec:
+  pipelineSpec:
+    results:
+    - name: pod-name
+      value: $(tasks.report-pod.results.pod-name)
+    tasks:
+    - name: report-pod
+      taskSpec:
+        results:
+        - name: pod-name
+        steps:
+        - name: report
+          image: registry.access.redhat.com/ubi9/ubi-minimal:9.5
+          env:
+          - name: POD_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.name
+          script: |
+            #!/bin/sh
+            printf '%s' "$POD_NAME" > "$(results.pod-name.path)"
